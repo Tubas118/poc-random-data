@@ -1,0 +1,19 @@
+package com.lrock.java.example.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Builder
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Address {
+    private String line1;
+    private String line2;
+    private String city;
+    private String stateProvince;
+    private String postalCode;
+    private String countryCode;
+}
