@@ -27,7 +27,29 @@ public class AccessibleObjectDetailsMapByNameBuilder extends AccessibleObjectDet
 
     @Override
     public <S, T extends AccessibleObjectDetailsMap> T buildFromClass(Class<S> source) throws MapException {
-        return newMap();
+        T map = newMap();
+        List<Field> fields = List.of(source.getDeclaredFields());
+        List<Method> methods = List.of(source.getDeclaredMethods());
+
+        addAccessibleObjectsByName(map, fields);
+        addAccessibleObjectsByName(map, methods);
+
+        return map;
+    }
+
+    private <L extends AccessibleObject> void addAccessibleObjectsByName(AccessibleObjectDetailsMap map, List<L> elements) {
+        if (CollectionTools.isEmpty(elements)) {
+            return;
+        }
+
+        List<AccessibleObjectDetails> matchedAccessibleObjects = elements.stream()
+                .filter(element -> fieldToAnnotationMap.containsKey(getName(element)))
+                .filter(Objects::nonNull)
+                .map(this::accessibleObjectDetailsFromElement)
+                .map(AccessibleObjectDetails.AccessibleObjectDetailsBuilder::build)
+                .toList();
+
+        matchedAccessibleObjects.forEach(matchedAccessibleObject -> map.put(matchedAccessibleObject.name, matchedAccessibleObject));
     }
 
 }
